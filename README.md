@@ -5,7 +5,7 @@ Apps that turn XREAL 1S glasses into a virtual screen and a game-style heads-up 
 | Folder | Status |
 |---|---|
 | [Android](Android/) | Working app, in active development |
-| [Windows](Windows/) | Nothing here yet |
+| [Windows](Windows/) | First version: your monitors and windows as screens around you |
 | [Linux](Linux/) | Nothing here yet |
 
 ## What the Android app does

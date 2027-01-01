@@ -3,7 +3,8 @@
 Apps that turn XREAL 1S glasses into a virtual screen and HUD.
 
 - `Android/`: the working app (Kotlin, Android Views, Gradle). Architecture: "How it works" in `Android/README.md`.
-- `Windows/`, `Linux/`: only a README. No language, framework or build is chosen yet, so ask before starting one. When one is, add its setup here.
+- `Windows/`: first version (C#, .NET 10, WinForms, Direct3D 11 through Vortice). Shows captured monitors and windows; no HUD.
+- `Linux/`: only a README. No language, framework or build is chosen yet, so ask before starting one. When one is, add its setup here.
 
 The Android app can be built on Windows or Linux.
 
@@ -102,6 +103,19 @@ emulator -avd px9
 adb shell settings put global overlay_display_devices 1920x1200/240
 adb shell settings delete global overlay_display_devices      # remove it again
 ```
+
+## Windows app
+
+Needs the .NET 10 SDK. On the main PC it is in `D:\WindowsDev\dotnet`, not on PATH; `Windows\build.cmd` finds it there, or uses your own.
+
+```powershell
+.\build.cmd         # run in Windows\; creates dist\VirtualScreen.exe
+.\build.cmd test    # all tests; one opens a small window and needs a graphics card
+```
+
+- Close the app before building, or its exe cannot be replaced.
+- Head tracking uses the same method and constants as `HeadTracking.kt`. Change both together.
+- The glasses can be tested directly on the main PC. They must be an extended display, not a duplicate.
 
 ## Things to know
 
