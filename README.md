@@ -28,6 +28,26 @@ The phone connects to the glasses by USB-C. Its screen becomes the trackpad and 
 
 See [Android/README.md](Android/README.md) for how to build and use it.
 
+## Screenshots
+
+What the glasses show. Black is see-through on the glasses, so you see the real world there. The pictures are from an emulator, with a made-up position in central Warsaw.
+
+**Walking directions:** next turn on the left, route on the minimap, destination in yellow
+
+![HUD with a turn arrow, compass, places nearby and a minimap with the route](docs/hud-walking.png)
+
+**Places nearby:** the yellow one is chosen from the phone
+
+![HUD with six places under the compass, one of them highlighted](docs/hud-places.png)
+
+**Night sky**
+
+![Names of stars and the Moon, with the constellations Gemini and Orion sketched](docs/hud-sky.png)
+
+**Browser windows** side by side
+
+![Two browser windows standing at an angle next to each other](docs/windows.png)
+
 ## Note
 
 This is a personal project. It is not made or supported by XREAL.
