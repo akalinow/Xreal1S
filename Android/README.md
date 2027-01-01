@@ -28,8 +28,8 @@ Run the automatic tests with `./gradlew testDebugUnitTest`. Things that can only
 
 1. Connect the glasses to the phone and open **Virtual Screen**.
 2. Use the dark area on the phone as a trackpad: one finger moves the cursor, a tap clicks, two fingers scroll.
-3. Tap **Tracking** to keep the windows in place while you turn your head.
-4. Tap **HUD** to switch to the HUD. **Sky**, **Places nearby** and the **HUD curve** slider appear there.
+3. Tap **Tracking** to keep the windows in place while you turn your head. The **Size**, **Left / right** and **Up / down** sliders adjust the selected window.
+4. Tap **HUD** to switch to the HUD. **Sky**, **Places nearby** and the **HUD curve** slider appear there. At the far left of the slider the HUD is flat; further right it bends more.
 
 If the picture gets darker when you move your head, turn off Auto Transparency in the glasses' own menu.
 

@@ -14,6 +14,7 @@ The phone connects to the glasses by USB-C. Its screen becomes the trackpad and 
 
 **Virtual screen**
 - Several browser or video windows that stay in place around you while you turn your head
+- Sliders for each window's size and position (left/right and up/down)
 - On-screen keyboard with swipe typing in English and Polish
 - Head gestures: quick turn left for Back, quick turn right for Forward, two nods for Home
 
@@ -24,7 +25,7 @@ The phone connects to the glasses by USB-C. Its screen becomes the trackpad and 
 - Places within 500 m, which you can choose from the phone and walk to
 - Title and artist of the music that is playing
 - Night sky: names of stars, planets, the Moon and constellations, drawn over the real ones
-- Adjustable curve, as if the HUD were on the inside of a round screen
+- Slider for the curve, from flat to strongly bent, as if the HUD were on the inside of a round screen
 
 See [Android/README.md](Android/README.md) for how to build and use it.
 
