@@ -36,8 +36,6 @@ Tick a box when it works. If it doesn't, write down what you saw, where you were
 - [ ] Look up and around. **Expect:** rings and lines like the inside of a dome, still fitting the real sky. *Note if the lines are too bright or too faint.*
 
 ### Curved windows (HUD off)
-- [ ] Look at a window and move the Curve slider. **Expect:** its sides bend towards you, and the far left is flat. *Note the setting you like.*
-- [ ] Turn Tracking on with three curved windows and turn your head. **Expect:** they move as smoothly as before. *Note any stutter or phone heat.*
 - [ ] Click links and keys near the edges. **Expect:** the click lands where the cursor is.
 - [ ] Play a video in a curved window. **Expect:** it bends too and plays smoothly.
 
@@ -83,6 +81,7 @@ Tick a box when it works. If it doesn't, write down what you saw, where you were
 ## Confirmed on the glasses
 - Head tracking
 - Several windows at once, moving smoothly
+- Curved windows, moving smoothly
 - Compass direction and minimap position
 - Dimming stopped after turning off the glasses' own Auto Transparency
 
