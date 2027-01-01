@@ -1,0 +1,4 @@
+en.txt and pl.txt are word frequency lists from FrequencyWords by Hermit Dave
+(https://github.com/hermitdave/FrequencyWords), made from OpenSubtitles 2018.
+Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+Changes: entries that are not plain words were removed, and English contractions were added with estimated counts.
