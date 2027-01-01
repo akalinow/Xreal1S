@@ -31,3 +31,7 @@ See [Android/README.md](Android/README.md) for how to build and use it.
 ## Note
 
 This is a personal project. It is not made or supported by XREAL.
+
+## License
+
+The code is under the [MIT License](LICENSE). The word lists, star data and icons keep their own licenses, listed in the [credits](Android/README.md#credits).
