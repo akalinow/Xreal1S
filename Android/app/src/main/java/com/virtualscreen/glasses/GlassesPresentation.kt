@@ -92,7 +92,7 @@ class GlassesPresentation(
         for (i in windows.size until states.size) {
             val w = ContentWindow(context, states[i], player)
             windows += w
-            room.addView(w, FrameLayout.LayoutParams(0, 0))
+            room.addView(w.frame, FrameLayout.LayoutParams(0, 0))
             place(i)
         }
     }
@@ -101,7 +101,7 @@ class GlassesPresentation(
     fun removeWindow(index: Int) {
         val w = windows.removeAt(index)
         w.removeView(cursor)
-        room.removeView(w)
+        room.removeView(w.frame)
         w.release()
         active = 0
     }
@@ -114,26 +114,25 @@ class GlassesPresentation(
         windows.forEachIndexed { i, w ->
             w.foreground = if (i == index && windows.size > 1) context.getDrawable(R.drawable.active_window) else null
         }
-        current.bringToFront()
+        current.frame.bringToFront()
         centreCursor()
     }
 
-    /** Applies a changed size or position. */
+    /** Applies a changed size, position or curve. */
     fun place(index: Int) {
         if (stage.width == 0) return
         val w = windows[index]
         val scale = windowScale(w.state.size)
         val width = (stage.width * scale).toInt()
         val height = (stage.height * scale).toInt()
-        if (w.layoutParams.width != width || w.layoutParams.height != height) {
-            w.layoutParams = FrameLayout.LayoutParams(width, height)
-            if (index == active) drawCursorAt(width / 2f, height / 2f)
-        }
+        val resized = w.layoutParams.width != width || w.layoutParams.height != height
+        w.shape(width, height, focalLength(stage.width, stage.height))
+        if (resized && index == active) drawCursorAt(width / 2f, height / 2f)
         project(w)
     }
 
     private fun project(w: ContentWindow) {
-        val p = w.layoutParams
+        val p = w.frame.layoutParams
         w.project(windowProjection(head, anchor, w.state.yaw, w.state.pitch, p.width, p.height, stage.width, stage.height))
     }
 

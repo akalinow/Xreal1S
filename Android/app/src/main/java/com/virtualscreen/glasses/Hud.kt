@@ -54,6 +54,7 @@ fun mapUrl(p: Place) =
 const val MAP_ZOOM = 17
 private const val RELOAD_METRES = 25.0
 private const val RELOAD_MILLIS = 5000L
+private const val CURSOR_MILLIS = 8000L // how long the dot stays after the last touch
 private const val ROUTE_METRES = 400.0 // more than the minimap shows
 
 /** Game-style display fixed to the glasses: clock and directions top left, compass at the top, minimap top right, status on the right. */
@@ -183,12 +184,41 @@ class Hud(context: Context) : FrameLayout(context) {
         drawing.invalidate()
     }
 
-    /** Shows what is playing, to the right of the status; null removes it. */
-    fun setSong(song: Song?) {
-        if (song == drawing.song) return
+    /** Shows the song to the right of the status, or only the icon if it is paused; null removes it. */
+    fun setSong(song: Song?, isPlaying: Boolean) {
+        if (song == drawing.song && isPlaying == drawing.isPlaying) return
         drawing.song = song
+        drawing.isPlaying = isPlaying
+        if (song == null) hideCursor.run()
+        musicChanged()
+    }
+
+    private val hideCursor = Runnable {
+        drawing.hideCursor()
+        musicChanged()
+    }
+
+    private fun musicChanged() {
         drawing.invalidate()
-        sky.hasSong = song != null
+        sky.musicUnits = drawing.musicUnits()
+    }
+
+    private fun keepCursor() {
+        removeCallbacks(hideCursor)
+        postDelayed(hideCursor, CURSOR_MILLIS)
+    }
+
+    /** Moves the dot that presses the music buttons. They open when it reaches the music. */
+    fun moveCursor(dx: Float, dy: Float) {
+        keepCursor()
+        drawing.moveCursor(dx, dy)
+        musicChanged()
+    }
+
+    /** Presses what is under the dot. While the dot is hidden, only shows it, so nothing is pressed unseen. */
+    fun click(): MusicButton? {
+        keepCursor()
+        return drawing.click().also { musicChanged() }
     }
 
     /** Prepares the part of the route around the minimap; only when the route or the map changed. */
@@ -253,6 +283,14 @@ private class HudDrawing(context: Context) : View(context) {
     var selectedPoi: String? = null
     val shownPois = mutableListOf<Pair<SeenPoi, Float>>() // with the distance right of the middle
     var song: Song? = null
+    var isPlaying = false
+    private var cursorX = -1f // not placed yet
+    private var cursorY = 0f
+    private var hasCursor = false
+    private var isDotOnMusic = false // remembered while the dot is hidden, so that the buttons come back with it
+    private val isMusicOpen get() = hasCursor && isDotOnMusic
+    private var pressed: MusicButton? = null
+    private val release = Runnable { pressed = null; invalidate() }
     private val taken = mutableListOf<RectF>()
     val route = Path()
     private var heading: Float? = null
@@ -265,6 +303,12 @@ private class HudDrawing(context: Context) : View(context) {
     private val heartIcon = context.getDrawable(R.drawable.ic_heart)!!
     private val stepsIcon = context.getDrawable(R.drawable.ic_steps)!!
     private val musicIcon = context.getDrawable(R.drawable.ic_music)!!
+    private val previousIcon = context.getDrawable(R.drawable.ic_previous)!!
+    private val playIcon = context.getDrawable(R.drawable.ic_play)!!
+    private val pauseIcon = context.getDrawable(R.drawable.ic_pause)!!
+    private val nextIcon = context.getDrawable(R.drawable.ic_next)!!
+    private val quieterIcon = context.getDrawable(R.drawable.ic_quieter)!!
+    private val louderIcon = context.getDrawable(R.drawable.ic_louder)!!
     private val artist = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.LTGRAY }
     private val batteryIcon = context.getDrawable(R.drawable.ic_battery)!!
 
@@ -309,6 +353,55 @@ private class HudDrawing(context: Context) : View(context) {
         drawMap(canvas, unit)
         drawStatus(canvas, unit)
         drawSong(canvas, unit)
+        if (hasCursor) {
+            fill.color = CURSOR
+            canvas.drawCircle(cursorX, cursorY, unit * 0.8f, fill)
+        }
+    }
+
+    fun moveCursor(dx: Float, dy: Float) {
+        if (width == 0) return
+        showCursor()
+        cursorX = (cursorX + dx).coerceIn(0f, width - 1f)
+        cursorY = (cursorY + dy).coerceIn(0f, height - 1f)
+        openMusic()
+    }
+
+    fun click(): MusicButton? {
+        if (width == 0) return null
+        if (!hasCursor) { showCursor(); openMusic(); return null }
+        if (!isMusicOpen) return null
+        pressed = musicControls().at(cursorX, cursorY)
+        removeCallbacks(release)
+        postDelayed(release, 150)
+        return pressed
+    }
+
+    fun hideCursor() {
+        hasCursor = false
+    }
+
+    private fun showCursor() {
+        if (cursorX < 0) { cursorX = width / 2f; cursorY = height / 2f }
+        hasCursor = true
+    }
+
+    /** The music opens when the dot is on it, and closes when the dot leaves it. Right of it counts too, as there is nothing else. */
+    private fun openMusic() {
+        val c = musicControls()
+        val map = mapBox(width, height)
+        val bottom = height / 100f * musicUnits()
+        isDotOnMusic = song != null && cursorX >= map.centerX() && cursorY >= c.top && cursorY < bottom
+    }
+
+    private fun musicControls() = mapBox(width, height).let { MusicControls(it.centerX() + height / 100f, it.right, height / 100f) }
+
+    /** How far down the music reaches at most, in hundredths of the height. */
+    fun musicUnits() = when {
+        song == null -> 0
+        isMusicOpen -> 79
+        isPlaying -> 66
+        else -> 48
     }
 
     private fun panel(canvas: Canvas, box: RectF, unit: Float) {
@@ -583,23 +676,49 @@ private class HudDrawing(context: Context) : View(context) {
         label.textAlign = Paint.Align.LEFT
         label.color = Color.WHITE
         label.textSize = unit * 2.7f
+        val controls = musicControls()
+        val textTop = if (isMusicOpen) controls.bottom + unit * 0.5f else controls.iconBottom
+        val hasText = isMusicOpen || isPlaying
         val title = lines(s.title, room, 3)
         // The artist is smaller, so it needs its own paint.
         artist.textSize = unit * 2.3f
         val by = if (s.artist.isBlank()) null else lines(s.artist, room, 2, artist)
-        val bottom = unit * 47.5f + title.height + (by?.height ?: 0) + unit
+        val bottom = if (hasText) textTop + title.height + (by?.height ?: 0) + unit else unit * 48
         panel(canvas, RectF(left - unit, unit * 42, map.right, bottom), unit)
         val side = unit * 4
         val x = left - side * 6 / 24
         musicIcon.setBounds(x.toInt(), (unit * 43).toInt(), (x + side).toInt(), (unit * 43 + side).toInt())
-        musicIcon.setTint(ACCENT)
+        musicIcon.setTint(if (isPlaying) ACCENT else Color.GRAY)
         musicIcon.draw(canvas)
+        if (isMusicOpen) MusicButton.entries.forEach { drawButton(canvas, unit, it, controls.box(it)) }
+        if (!hasText) return
         canvas.save()
-        canvas.translate(left, unit * 47.5f)
+        canvas.translate(left, textTop)
         title.draw(canvas)
         canvas.translate(0f, title.height.toFloat())
         by?.draw(canvas)
         canvas.restore()
+    }
+
+    private fun drawButton(canvas: Canvas, unit: Float, button: MusicButton, box: Box) {
+        if (button == pressed || box.contains(cursorX, cursorY)) {
+            fill.color = if (button == pressed) ACCENT else HOVER
+            val gap = unit * 0.3f
+            canvas.drawRoundRect(box.left + gap, box.top + gap, box.right - gap, box.bottom - gap, unit, unit, fill)
+        }
+        val icon = when (button) {
+            MusicButton.PREVIOUS -> previousIcon
+            MusicButton.PLAY_PAUSE -> if (isPlaying) pauseIcon else playIcon
+            MusicButton.NEXT -> nextIcon
+            MusicButton.QUIETER -> quieterIcon
+            MusicButton.LOUDER -> louderIcon
+        }
+        val half = unit * 2
+        val x = (box.left + box.right) / 2
+        val y = (box.top + box.bottom) / 2
+        icon.setBounds((x - half).toInt(), (y - half).toInt(), (x + half).toInt(), (y + half).toInt())
+        icon.setTint(Color.WHITE)
+        icon.draw(canvas)
     }
 
     private fun lines(text: String, room: Int, most: Int, paint: TextPaint = label) =
@@ -649,6 +768,8 @@ private class HudDrawing(context: Context) : View(context) {
         const val METRES_PER_MINUTE = 75
         val ME = Color.rgb(41, 121, 255)
         val PANEL = Color.argb(150, 10, 16, 20)
+        val CURSOR = Color.argb(130, 255, 255, 255)
+        val HOVER = Color.argb(70, 255, 255, 255)
     }
 }
 
@@ -657,7 +778,7 @@ private class SkyDrawing(context: Context) : View(context) {
     var place: Place? = null
     var hasWalk = false
     var hasPois = false
-    var hasSong = false
+    var musicUnits = 0
     var curve = Curve(0)
     private var head: Quat? = null
     private var north = 0.0
@@ -705,7 +826,7 @@ private class SkyDrawing(context: Context) : View(context) {
         reserve(0f, 0f, width * 0.29f - unit * 9.4f, unit * if (hasWalk) 35 else 11)
         reserve(width * 0.29f, unit * 3, width * 0.71f, unit * if (!hasPois) 11 else if (hasWalk) 33 else 26)
         mapBox(width, height).let {
-            reserve(it.left, unit * 42, if (hasSong) it.right else it.centerX(), unit * if (hasSong) 66 else 62)
+            reserve(it.left, unit * 42, if (musicUnits > 0) it.right else it.centerX(), unit * maxOf(62, musicUnits))
             reserve(it.left, it.top, it.right, it.bottom)
         }
         line.strokeWidth = unit * 0.3f

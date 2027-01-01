@@ -32,6 +32,12 @@ class NearbyTest {
         assertEquals(null, stepSelection(emptyList(), "gone", 1))
     }
 
+    @Test fun removedPlacesStayAway() {
+        val stops = listOf(Poi("Stop", Place(52.2320, 21.0120), false), Poi("Stop", Place(52.2310, 21.0120), false))
+        val seen = seenFrom(here, stops + Poi("Cafe", Place(52.2310, 21.0130), false), setOf("Stop"))
+        assertEquals(listOf("Cafe"), seen.map { it.name })
+    }
+
     @Test fun keepsNearestInRangeAndPutsSightsForward() {
         val seen = seenFrom(here, listOf(
             Poi("Stop", Place(52.2320, 21.0120), false), Poi("Stop", Place(52.2310, 21.0120), false),

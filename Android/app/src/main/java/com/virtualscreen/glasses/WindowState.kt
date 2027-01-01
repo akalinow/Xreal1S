@@ -13,8 +13,10 @@ class WindowState(
     /** 0..100, from a quarter of the view to all of it. */
     var size: Int = 100,
     var video: Boolean = false,
+    /** 0..100, see [WindowCurve]. */
+    var curve: Int = WindowCurve.DEFAULT_PERCENT,
 ) {
-    fun resetPlace() { yaw = homeYaw; pitch = 0; size = 100 }
+    fun resetPlace() { yaw = homeYaw; pitch = 0; size = 100; curve = WindowCurve.DEFAULT_PERCENT }
 }
 
 const val MAX_YAW = 90
@@ -34,6 +36,7 @@ fun neighbour(windows: List<WindowState>, active: Int, direction: Int): Int? {
 
 fun saveWindows(windows: List<WindowState>): String = JSONArray(windows.map {
     JSONObject().put("url", it.url).put("home", it.homeYaw).put("yaw", it.yaw).put("pitch", it.pitch).put("size", it.size)
+        .put("curve", it.curve)
 }).toString()
 
 /** Videos are not remembered, so their windows come back with the last web page. */
@@ -44,6 +47,7 @@ fun loadWindows(json: String?): List<WindowState> {
             WindowState(
                 it.getString("url"), it.getInt("home"), it.getInt("yaw").coerceIn(-MAX_YAW, MAX_YAW),
                 it.getInt("pitch").coerceIn(-MAX_PITCH, MAX_PITCH), it.getInt("size").coerceIn(0, 100),
+                curve = it.optInt("curve", WindowCurve.DEFAULT_PERCENT).coerceIn(0, 100),
             )
         }
     } catch (_: JSONException) { emptyList() }

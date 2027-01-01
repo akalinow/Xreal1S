@@ -30,6 +30,8 @@ Run the automatic tests with `./gradlew testDebugUnitTest`. Things that can only
 2. Use the dark area on the phone as a trackpad: one finger moves the cursor, a tap clicks, two fingers scroll.
 3. Tap **Tracking** to keep the windows in place while you turn your head. The **Size**, **Left / right** and **Up / down** sliders adjust the selected window.
 4. Tap **HUD** to switch to the HUD. **Sky**, **Places nearby** and the **HUD curve** slider appear there. At the far left of the slider the HUD is flat; further right it bends more.
+5. With **Places nearby** on, slide on the phone's place area to highlight a place. Tap to walk there, or double tap to remove it. With nothing highlighted, double tap stops walking.
+6. To see and control music from other apps, tap **Show and control music** once to allow it. While a player is open, a blank pad appears on the phone: slide on it to move a faint dot on the glasses. Move the dot to the music icon to open the buttons for previous, play or pause, next and volume, and tap to press one.
 
 If the picture gets darker when you move your head, turn off Auto Transparency in the glasses' own menu.
 
@@ -45,9 +47,9 @@ Everything except internet access is optional. The app has no account, ads or tr
 | Walking directions | Location, destination | The phone's address search (usually Google) and the OpenStreetMap route service run by FOSSGIS |
 | Places nearby | Location, rounded to about 100 m | The OpenStreetMap search service overpass-api.de |
 | Status | Latest heart rate, today's steps | Stays on the phone |
-| Playing music | Title and artist, through notification access | Stays on the phone |
+| Playing music | Title, artist and playback controls, through notification access | Stays on the phone |
 
-Notification access is the only way Android lets an app see what other apps play. Notifications themselves are not read.
+Notification access is the only way Android lets an app see and control what other apps play. Notifications themselves are not read.
 
 ## How it works
 

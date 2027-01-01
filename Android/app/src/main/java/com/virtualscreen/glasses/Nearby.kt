@@ -22,8 +22,12 @@ data class Poi(val name: String, val place: Place, val isSight: Boolean)
 /** A place as seen from where the user is. */
 class SeenPoi(val name: String, val metres: Double, val bearing: Float, val place: Place)
 
-/** The places in range, most interesting first. Of several with one name, such as bus stops, only the nearest. */
-fun seenFrom(here: Place, pois: List<Poi>): List<SeenPoi> = pois
+/**
+ * The places in range, most interesting first. Of several with one name, such as bus stops, only the nearest.
+ * Leaves out the names in [removed].
+ */
+fun seenFrom(here: Place, pois: List<Poi>, removed: Set<String> = emptySet()): List<SeenPoi> = pois
+    .filter { it.name !in removed }
     .map { it to distance(here, it.place) }
     .filter { it.second <= NEARBY_METRES }
     .sortedBy { it.second }

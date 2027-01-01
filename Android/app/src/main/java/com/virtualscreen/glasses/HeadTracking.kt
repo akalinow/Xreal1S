@@ -121,6 +121,10 @@ class HeadTracker {
 const val DIAGONAL_FOV_DEGREES = 52.0
 private const val DEGREE = PI / 180
 
+/** The distance, in pixels, at which the display would fill the same part of the view. */
+fun focalLength(displayW: Int, displayH: Int) =
+    hypot(displayW.toDouble(), displayH.toDouble()) / 2 / tan(DIAGONAL_FOV_DEGREES / 2 * DEGREE)
+
 /** A direction relative to straight ahead, in degrees; right and up are positive. */
 fun direction(yaw: Int, pitch: Int) = Quat.about(0.0, 1.0, 0.0, yaw * DEGREE) * Quat.about(1.0, 0.0, 0.0, pitch * DEGREE)
 
@@ -135,7 +139,7 @@ fun lookDirection(head: Quat, anchor: Quat): Pair<Int, Int> {
  * user at the given direction. Null means it is beside or behind the head and must not be drawn.
  */
 fun windowProjection(head: Quat, anchor: Quat, yaw: Int, pitch: Int, w: Int, h: Int, displayW: Int, displayH: Int): FloatArray? {
-    val focal = hypot(displayW.toDouble(), displayH.toDouble()) / 2 / tan(DIAGONAL_FOV_DEGREES / 2 * DEGREE)
+    val focal = focalLength(displayW, displayH)
     val r = head.inverse() * anchor * direction(yaw, pitch)
     // The window's axes and its top left corner, seen from the head. One unit is the distance to the window.
     val right = r.rotate(Vec(1 / focal, 0.0, 0.0))

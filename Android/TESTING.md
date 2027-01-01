@@ -45,9 +45,15 @@ Tick a box when it works. If it doesn't, write down what you saw, where you were
 
 - [ ] Slide on the phone's place area. **Expect:** the yellow highlight moves between places on the glasses, left and right as you slide.
 - [ ] Tap. **Expect:** walking directions to the yellow place start. *Note if it is hard to do without looking at the phone.*
+- [ ] Highlight a place and double tap. **Expect:** it disappears and stays away, and no walk starts.
+- [ ] While walking to a place, with nothing highlighted, double tap. **Expect:** the directions stop.
 
 ### Music (HUD on)
-- [ ] Tap Show playing music, turn the access on, and play a song. **Expect:** title and artist to the right of the stats, gone within 2 seconds of pausing. *Note if the right edge is cut off.*
+- [ ] Tap Show and control music, turn the access on, and play a song. **Expect:** title and artist to the right of the stats. *Note if the right edge is cut off.*
+- [ ] Slide on the blank pad on the phone. **Expect:** a faint dot moves on the glasses, and disappears 8 seconds after the last touch. *Note if it is too faint or too fast.*
+- [ ] Move the dot to the music icon. **Expect:** five buttons open under it, and close when the dot leaves.
+- [ ] Press each button with a tap. **Expect:** previous (some players restart the song first), pause or play, next, quieter, louder.
+- [ ] Pause. **Expect:** a grey music icon stays, and play works from there.
 
 ### Browser
 - [ ] Clear the address box and tap Go. **Expect:** Google opens.
@@ -85,4 +91,4 @@ Simulated head movement and made-up positions in central Warsaw:
 - Keyboard: opens for page fields and fields in embedded frames, types, hides and submits
 
 ## Automatic tests
-49 tests cover head tracking, compass, the curved HUD, places nearby, motion data, windows, route following, the keyboard, swiped words, head gestures and star positions. Run them with `gradlew testDebugUnitTest` after setting `JAVA_HOME` and `GRADLE_USER_HOME` as in `build.cmd`.
+52 tests cover head tracking, compass, the curved HUD, places nearby, music buttons, motion data, windows, route following, the keyboard, swiped words, head gestures and star positions. Run them with `gradlew testDebugUnitTest` after setting `JAVA_HOME` and `GRADLE_USER_HOME` as in `build.cmd`.

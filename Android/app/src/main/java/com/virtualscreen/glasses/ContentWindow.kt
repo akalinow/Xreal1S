@@ -5,6 +5,9 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Matrix
+import android.graphics.RenderEffect
+import android.graphics.RuntimeShader
+import android.os.Build
 import android.os.SystemClock
 import android.view.Gravity
 import android.view.InputDevice
@@ -30,12 +33,15 @@ class ContentWindow(context: Context, val state: WindowState, private val player
     private var customView: View? = null
     private var customCallback: WebChromeClient.CustomViewCallback? = null
     private val placement = Matrix()
+    /** Holds this window, with room around it for its curved shape. This is what gets drawn in the room. */
+    val frame = FrameLayout(context)
     private val keyboard = Keyboard(context, ::onKey, ::replaceText).apply { visibility = GONE }
     // Looks twice after a click: soon, and again for pages that are slow to move the focus.
     private val checkSoon = Runnable { if (isInTextField()) showKeyboard() }
     private val checkLater = Runnable { if (isInTextField()) showKeyboard() else hideKeyboard() }
 
     init {
+        frame.addView(this, LayoutParams(0, 0, Gravity.CENTER))
         setBackgroundColor(Color.BLACK)
         addView(keyboard, LayoutParams(0, 0))
         if (state.video) showVideo() else showWeb(state.url)
@@ -91,12 +97,36 @@ class ContentWindow(context: Context, val state: WindowState, private val player
         }
     }
 
-    /** Draws the window where [values] puts it; null hides it. */
+    /** Applies a size in pixels and the curve; [focal] is the distance to the window in pixels. */
+    fun shape(width: Int, height: Int, focal: Double) {
+        // Bending needs a graphics feature that came with Android 13.
+        val canBend = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+        val curve = WindowCurve(if (canBend) state.curve else 0)
+        val (sides, ends) = curve.margins(width, height, focal)
+        val frameWidth = width + 2 * sides
+        val frameHeight = height + 2 * ends
+        if (layoutParams.width != width || layoutParams.height != height) {
+            layoutParams = LayoutParams(width, height, Gravity.CENTER)
+        }
+        if (frame.layoutParams.width != frameWidth || frame.layoutParams.height != frameHeight) {
+            frame.layoutParams = LayoutParams(frameWidth, frameHeight)
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        frame.setRenderEffect(if (curve.bend == 0.0) null else {
+            val shader = RuntimeShader(WindowCurve.SHADER)
+            shader.setFloatUniform("middle", frameWidth / 2f, frameHeight / 2f)
+            shader.setFloatUniform("focal", focal.toFloat())
+            shader.setFloatUniform("bend", curve.bend.toFloat())
+            RenderEffect.createRuntimeShaderEffect(shader, "content")
+        })
+    }
+
+    /** Draws the window where [values] puts its frame; null hides it. */
     fun project(values: FloatArray?) {
-        visibility = if (values == null) INVISIBLE else VISIBLE
+        frame.visibility = if (values == null) INVISIBLE else VISIBLE
         if (values == null) return
         placement.setValues(values)
-        setAnimationMatrix(placement)
+        frame.setAnimationMatrix(placement)
     }
 
     /** Closes what is on top, or goes to the previous page; false if there is nothing to go back to. */
