@@ -33,6 +33,7 @@ public sealed class MainForm : Form
     private readonly TrackBar _pitch = Slider(-ScreenState.MaxPitch, ScreenState.MaxPitch, 15);
     private readonly TrackBar _size = Slider(ScreenState.MinSize, ScreenState.MaxSize, 25);
     private readonly TrackBar _curve = Slider(0, 100, 10);
+    private readonly TrackBar _tilt = Slider(-ScreenState.MaxTilt, ScreenState.MaxTilt, 15);
     private readonly List<string> _takenShortcuts = [];
     private readonly ContextMenuStrip _menu = new();
 
@@ -49,8 +50,8 @@ public sealed class MainForm : Form
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new SizeF(96, 96);
         Font = new Font("Segoe UI", 10);
-        ClientSize = new Size(560, 690);
-        MinimumSize = new Size(480, 650);
+        ClientSize = new Size(560, 740);
+        MinimumSize = new Size(480, 700);
         Padding = new Padding(12);
         BuildLayout();
 
@@ -67,7 +68,7 @@ public sealed class MainForm : Form
         _remove.Click += (_, _) => RemoveSelected();
         _list.SelectedIndexChanged += (_, _) => ShowSelected();
         _list.DoubleClick += (_, _) => { if (Selected is { } s) Desktop.WorkIn(s); };
-        foreach (var t in new[] { _yaw, _pitch, _size, _curve }) t.ValueChanged += (_, _) => ApplySliders();
+        foreach (var t in new[] { _yaw, _pitch, _size, _curve, _tilt }) t.ValueChanged += (_, _) => ApplySliders();
         _timer.Tick += (_, _) => Refresh(false);
         _timer.Start();
         Refresh(true);
@@ -108,6 +109,7 @@ public sealed class MainForm : Form
         Add(_pitch, "Down / up");
         Add(_size, "Size");
         Add(_curve, "Curve");
+        Add(_tilt, "Tilt (right: top closer)");
         Add(new Label
         {
             AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(3, 10, 3, 0),
@@ -207,14 +209,14 @@ public sealed class MainForm : Form
     {
         _filling = true;
         var s = Selected;
-        foreach (var c in new Control[] { _yaw, _pitch, _size, _curve, _remove }) c.Enabled = s != null;
-        if (s != null) (_yaw.Value, _pitch.Value, _size.Value, _curve.Value) = (s.Yaw, s.Pitch, s.Size, s.Curve);
+        foreach (var c in new Control[] { _yaw, _pitch, _size, _curve, _tilt, _remove }) c.Enabled = s != null;
+        if (s != null) (_yaw.Value, _pitch.Value, _size.Value, _curve.Value, _tilt.Value) = (s.Yaw, s.Pitch, s.Size, s.Curve, s.Tilt);
         _filling = false;
     }
 
     private void ApplySliders()
     {
-        if (!_filling && Selected is { } s) (s.Yaw, s.Pitch, s.Size, s.Curve) = (_yaw.Value, _pitch.Value, _size.Value, _curve.Value);
+        if (!_filling && Selected is { } s) (s.Yaw, s.Pitch, s.Size, s.Curve, s.Tilt) = (_yaw.Value, _pitch.Value, _size.Value, _curve.Value, _tilt.Value);
     }
 
     private void ShowAddMenu()

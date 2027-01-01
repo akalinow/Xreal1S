@@ -26,7 +26,7 @@ public class TrackingTests(ITestOutputHelper log)
     /// <summary>Where the middle of a screen straight ahead appears, in pixels right and down from the view's middle.</summary>
     private static (double X, double Y) Shift(Quat head, Anchor anchor)
     {
-        var c = Placement.Outline(head, anchor, 0, 0, 1, 0, 1.6, 1920, 1200);
+        var c = Placement.Outline(head, anchor, 0, 0, 1, 0, 0, 1.6, 1920, 1200);
         return (c.Average(p => p.X / p.W) * 960, -c.Average(p => p.Y / p.W) * 600);
     }
 
@@ -61,7 +61,7 @@ public class TrackingTests(ITestOutputHelper log)
     [InlineData(0.8, 0.5, 1)]
     public void ScreenAtSize100JustFits(double aspect, double right, double top)
     {
-        var c = Placement.Outline(Quat.Identity, default, 0, 0, 100, 0, aspect, 1920, 1200);
+        var c = Placement.Outline(Quat.Identity, default, 0, 0, 100, 0, 0, aspect, 1920, 1200);
         Assert.Equal(right, c[^2].X / c[^2].W, 1e-5);
         Assert.Equal(top, c[^2].Y / c[^2].W, 1e-5);
     }
@@ -81,24 +81,37 @@ public class TrackingTests(ITestOutputHelper log)
 
     [Fact]
     public void ScreenBehindTheHeadIsCutOff() =>
-        Assert.All(Placement.Outline(Placement.Direction(Math.PI, 0), default, 0, 0, 100, 50, 1.6, 1920, 1200), c => Assert.True(c.Z < 0));
+        Assert.All(Placement.Outline(Placement.Direction(Math.PI, 0), default, 0, 0, 100, 50, 0, 1.6, 1920, 1200), c => Assert.True(c.Z < 0));
 
     [Fact]
     public void MiddleCurveKeepsEveryPartEquallyFar()
     {
         // X and W are the sideways and forward distances; X is scaled by half the view's width.
-        var flat = Placement.Outline(Quat.Identity, default, 0, 0, 200, 0, 1.6, 1920, 1200);
+        var flat = Placement.Outline(Quat.Identity, default, 0, 0, 200, 0, 0, 1.6, 1920, 1200);
         var half = flat[^1].X / 2; // the same scale: a size 200 screen is twice the view
         var viewX = Math.Tan(26 * Math.PI / 180) * 1.6 / Math.Sqrt(1.6 * 1.6 + 1);
         Assert.Equal(1, half, 1e-5);
-        var curved = Placement.Outline(Quat.Identity, default, 0, 0, 200, 50, 1.6, 1920, 1200);
+        var curved = Placement.Outline(Quat.Identity, default, 0, 0, 200, 50, 0, 1.6, 1920, 1200);
         Assert.All(curved, p => Assert.Equal(1, Math.Sqrt(Math.Pow(p.X * viewX, 2) + p.W * p.W), 1e-5));
         Assert.Equal(2 * viewX, Math.Atan2(curved[^1].X * viewX, curved[^1].W), 1e-5); // the width is kept along the curve
     }
 
-    [Fact]
-    public void LargestTightestCurveStaysInFront() =>
-        Assert.All(Placement.Outline(Quat.Identity, default, 0, 0, ScreenState.MaxSize, 100, 1.6, 1920, 1200), p => Assert.True(p.Z > 0));
+    [Theory]
+    [InlineData(20)]
+    [InlineData(-20)]
+    public void TiltMovesTheTopAndBottomEdgesOppositeWays(int tilt)
+    {
+        var p = Placement.Outline(Quat.Identity, default, 0, 0, 100, 0, tilt, 1.6, 1920, 1200);
+        Assert.Equal(Math.Sign(tilt), Math.Sign(1 - p[0].W)); // above 0 the top is closer
+        Assert.Equal(2, p[0].W + p[1].W, 1e-5); // the middle stays at a distance of one
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(ScreenState.MaxTilt)]
+    [InlineData(-ScreenState.MaxTilt)]
+    public void LargestTightestCurveStaysInFront(int tilt) =>
+        Assert.All(Placement.Outline(Quat.Identity, default, 0, 0, ScreenState.MaxSize, 100, tilt, 1.6, 1920, 1200), p => Assert.True(p.Z > 0));
 
     [Fact]
     public void LookedAtScreenIsTheNearest()

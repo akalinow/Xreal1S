@@ -99,7 +99,7 @@ public sealed class Renderer : IDisposable
         foreach (var s in screens)
         {
             if (!_captures.TryGetValue(s, out var c) || c.View == null) continue;
-            Vector4[] points = Placement.Outline(head, anchor, s.Yaw, s.Pitch, s.Size, s.Curve, c.Aspect, width, height);
+            Vector4[] points = Placement.Outline(head, anchor, s.Yaw, s.Pitch, s.Size, s.Curve, s.Tilt, c.Aspect, width, height);
             _context.UpdateSubresource(points, _points);
             _context.PSSetShaderResource(0, c.View);
             _context.Draw(Points, 0);

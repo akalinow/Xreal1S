@@ -29,8 +29,9 @@ public static class Placement
     /// The outline of a screen in Direct3D clip space: pairs of top and bottom points, from left to right. The screen
     /// faces the user from the given direction in degrees. At size 100 it just fits in the view when flat.
     /// Curve 0 is flat, at 50 every part is equally far from the user, and at 100 it bends twice as tightly.
+    /// Tilt is in degrees around the middle of the screen: above 0 the top edge comes closer and the bottom moves away.
     /// </summary>
-    public static Vector4[] Outline(Quat head, Anchor anchor, int yaw, int pitch, int size, int curve, double aspect, int displayW, int displayH)
+    public static Vector4[] Outline(Quat head, Anchor anchor, int yaw, int pitch, int size, int curve, int tilt, double aspect, int displayW, int displayH)
     {
         var focal = Math.Sqrt((double)displayW * displayW + (double)displayH * displayH) / 2 / Math.Tan(DiagonalFovDegrees / 2 * Degree);
         // Half the view at a distance of one.
@@ -40,12 +41,14 @@ public static class Placement
         var halfW = halfH * aspect;
         var r = head.Inverse() * Direction(anchor, yaw, pitch);
         var bend = curve / 50.0; // one divided by the radius
+        var (sin, cos) = Math.SinCos(tilt * Degree);
         Vector4 At(double x, double y)
         {
             // The width is measured along the curve, so bending does not stretch the picture.
             var along = x * halfW;
-            var flat = new Vec(along, y * halfH, 1);
-            var p = r.Rotate(bend == 0 ? flat : new Vec(Math.Sin(along * bend) / bend, flat.Y, 1 - (1 - Math.Cos(along * bend)) / bend));
+            var (right, down) = (bend == 0 ? along : Math.Sin(along * bend) / bend, y * halfH);
+            var back = bend == 0 ? 0 : (Math.Cos(along * bend) - 1) / bend; // from the middle of the screen
+            var p = r.Rotate(new Vec(right, down * cos - back * sin, 1 + back * cos + down * sin));
             // Depth is only used to cut off what is beside or behind the head.
             return new((float)(p.X / viewX), (float)(-p.Y / viewY), (float)(p.Z - 0.05), (float)p.Z);
         }

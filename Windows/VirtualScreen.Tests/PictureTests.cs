@@ -32,7 +32,7 @@ public class PictureTests
         try
         {
             using var renderer = new Renderer();
-            var screen = new ScreenState { Kind = SourceKind.Window, Handle = handle, Curve = 0 };
+            var screen = new ScreenState { Kind = SourceKind.Window, Handle = handle, Size = 100, Curve = 0, Tilt = 0 };
             using var texture = renderer.Device.CreateTexture2D(new Texture2DDescription(Format.B8G8R8A8_UNorm, W, H, 1, 1, BindFlags.RenderTarget));
             using var target = renderer.Device.CreateRenderTargetView(texture);
 
@@ -60,7 +60,10 @@ public class PictureTests
             Assert.Equal([Color.Black.ToArgb(), Color.Black.ToArgb()], Look(0, aboveSide, aboveMiddle).Select(c => c.ToArgb()));
             screen.Curve = 100;
             Assert.Equal([Color.Red.ToArgb(), Color.Black.ToArgb()], Look(0, aboveSide, aboveMiddle).Select(c => c.ToArgb()));
-            (screen.Size, screen.Curve) = (100, 0);
+            // Tilted with the top closer, the top edge looks higher and wider.
+            (screen.Curve, screen.Tilt) = (0, 30);
+            Assert.Equal([Color.Red.ToArgb(), Color.Black.ToArgb()], Look(0, new(90, 80), new(90, H - 80)).Select(c => c.ToArgb()));
+            (screen.Size, screen.Tilt) = (100, 0);
 
             // The picture follows when the window changes size.
             form!.Invoke(() => form.Size = new(200, 400));

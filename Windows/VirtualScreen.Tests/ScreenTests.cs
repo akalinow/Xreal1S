@@ -8,9 +8,9 @@ public class ScreenTests
     [Fact]
     public void ScreensSurviveSavingAndBadValuesAreLimited()
     {
-        var saved = ScreenState.Save([new() { Kind = SourceKind.Window, Source = "notepad", Title = "Żółw", Yaw = 48, Pitch = 500, Size = 1, Curve = 101 }]);
+        var saved = ScreenState.Save([new() { Kind = SourceKind.Window, Source = "notepad", Title = "Żółw", Yaw = 48, Pitch = 500, Size = 1, Curve = 101, Tilt = -90 }]);
         var s = Assert.Single(ScreenState.Load(saved));
-        Assert.Equal((SourceKind.Window, "notepad", "Żółw", 48, 60, 25, 100), (s.Kind, s.Source, s.Title, s.Yaw, s.Pitch, s.Size, s.Curve));
+        Assert.Equal((SourceKind.Window, "notepad", "Żółw", 48, 60, 25, 100, -45), (s.Kind, s.Source, s.Title, s.Yaw, s.Pitch, s.Size, s.Curve, s.Tilt));
     }
 
     [Theory]

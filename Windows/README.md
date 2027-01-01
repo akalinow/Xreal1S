@@ -13,7 +13,7 @@ Hangs your monitors and open windows around you on XREAL 1S glasses. They stay i
 1. Connect the glasses and open `VirtualScreen.exe`.
 2. If the button says **Turn on glasses' display**, click it. Then click **Start on glasses**.
 3. Look straight ahead and press Ctrl+Alt+Home to put the screens in front of you.
-4. Click **Add screen** to add another monitor or an open window, up to six in all. Move, resize and curve each one with the sliders. At 0 the curve is flat, and in the middle every part of the screen is equally far from your eyes.
+4. Click **Add screen** to add another monitor or an open window, up to six in all. Move, resize and curve each one with the sliders. At 0 the curve is flat, and in the middle every part of the screen is equally far from your eyes. If a screen seems to lean back, move **Tilt** to the right to bring its top edge closer.
 
 | Shortcut | What it does |
 |---|---|
