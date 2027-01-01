@@ -14,7 +14,7 @@ The phone connects to the glasses by USB-C. Its screen becomes the trackpad and 
 
 **Virtual screen**
 - Several browser or video windows that stay in place around you while you turn your head
-- Sliders for each window's size and position (left/right and up/down)
+- Sliders for each window's size, position (left/right and up/down) and curve
 - On-screen keyboard with swipe typing in English and Polish
 - Head gestures: quick turn left for Back, quick turn right for Forward, two nods for Home
 

@@ -34,7 +34,13 @@ class ContentWindow(context: Context, val state: WindowState, private val player
     private var customCallback: WebChromeClient.CustomViewCallback? = null
     private val placement = Matrix()
     /** Holds this window, with room around it for its curved shape. This is what gets drawn in the room. */
-    val frame = FrameLayout(context)
+    val frame = object : FrameLayout(context) {
+        // Android redraws only the flat area of what changed, but the curve shows it elsewhere, so redraw everything.
+        override fun onDescendantInvalidated(child: View, target: View) {
+            super.onDescendantInvalidated(child, target)
+            if (state.curve > 0) invalidate()
+        }
+    }
     private val keyboard = Keyboard(context, ::onKey, ::replaceText).apply { visibility = GONE }
     // Looks twice after a click: soon, and again for pages that are slow to move the focus.
     private val checkSoon = Runnable { if (isInTextField()) showKeyboard() }

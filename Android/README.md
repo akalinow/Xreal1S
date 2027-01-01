@@ -5,7 +5,7 @@ Shows browser windows, videos or a HUD on XREAL 1S glasses connected to a phone.
 ## What you need
 
 - XREAL 1S glasses
-- A phone with Android 12 or later and video output over USB-C. The curved HUD needs Android 13.
+- A phone with Android 12 or later and video output over USB-C. Curved windows and the curved HUD need Android 13.
 - To build: JDK 17 and the Android SDK (platform 36)
 
 Developed with a Pixel 8 on Android 17. Other phones and other XREAL models have not been tried.
@@ -28,7 +28,7 @@ Run the automatic tests with `./gradlew testDebugUnitTest`. Things that can only
 
 1. Connect the glasses to the phone and open **Virtual Screen**.
 2. Use the dark area on the phone as a trackpad: one finger moves the cursor, a tap clicks, two fingers scroll.
-3. Tap **Tracking** to keep the windows in place while you turn your head. The **Size**, **Left / right** and **Up / down** sliders adjust the selected window.
+3. Tap **Tracking** to keep the windows in place while you turn your head. The **Size**, **Left / right**, **Up / down** and **Curve** sliders adjust the selected window. In the middle of the Curve slider, every part of the window is equally far from your eyes.
 4. Tap **HUD** to switch to the HUD. **Sky**, **Places nearby** and the **HUD curve** slider appear there. At the far left of the slider the HUD is flat; further right it bends more.
 5. With **Places nearby** on, slide on the phone's place area to highlight a place. Tap to walk there, or double tap to remove it. With nothing highlighted, double tap stops walking.
 6. To see and control music from other apps, tap **Show and control music** once to allow it. While a player is open, a blank pad appears on the phone: slide on it to move a faint dot on the glasses. Move the dot to the music icon to open the buttons for previous, play or pause, next and volume, and tap to press one.
@@ -55,7 +55,7 @@ Notification access is the only way Android lets an app see and control what oth
 
 - The app is written in Kotlin with Android Views. The glasses appear as a second display, and the app draws on it with one `Presentation` window.
 - The glasses send motion data over a USB network connection (TCP `169.254.2.1:52998`). `MotionStream.kt` splits it into records, and `HeadTracking.kt` turns them into a head direction.
-- `Hud.kt` draws the HUD. `Curve.kt` bends it with a shader.
+- `Hud.kt` draws the HUD. `Curve.kt` bends it with a shader, and `WindowCurve.kt` does the same for windows.
 - `Sky.kt` and `Planets.kt` calculate where stars, planets and the Moon are. The tests compare them with [Astropy](https://www.astropy.org/).
 
 Some tests also use a motion recording from real glasses. Recordings are not in this repository, so those checks are skipped. To make one, use **Diagnostics** in the app and put the files in `recordings/`.

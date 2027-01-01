@@ -35,6 +35,12 @@ Tick a box when it works. If it doesn't, write down what you saw, where you were
 - [ ] Find a planet or the Moon. **Expect:** an orange circle on the planet, a white one on the Moon.
 - [ ] Look up and around. **Expect:** rings and lines like the inside of a dome, still fitting the real sky. *Note if the lines are too bright or too faint.*
 
+### Curved windows (HUD off)
+- [ ] Look at a window and move the Curve slider. **Expect:** its sides bend towards you, and the far left is flat. *Note the setting you like.*
+- [ ] Turn Tracking on with three curved windows and turn your head. **Expect:** they move as smoothly as before. *Note any stutter or phone heat.*
+- [ ] Click links and keys near the edges. **Expect:** the click lands where the cursor is.
+- [ ] Play a video in a curved window. **Expect:** it bends too and plays smoothly.
+
 ### Curved HUD (HUD on)
 - [ ] Move the HUD curve slider. **Expect:** the whole HUD bends, minimap too; the stars don't move. *Note the setting you like, and whether the corners are readable.*
 
