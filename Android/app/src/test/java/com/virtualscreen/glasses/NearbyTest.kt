@@ -22,14 +22,14 @@ class NearbyTest {
         assertTrue(parsePois("""{"elements":[]}""").isEmpty())
     }
 
-    @Test fun selectionFollowsTheOrderOnTheGlasses() {
-        val shown = listOf("right" to 300f, "middle" to -20f, "left" to -400f)
-        assertEquals("middle", stepSelection(shown, null, 1))
-        assertEquals("right", stepSelection(shown, "middle", 1))
-        assertEquals("right", stepSelection(shown, "right", 2))
-        assertEquals("left", stepSelection(shown, "right", -2))
-        assertEquals("middle", stepSelection(shown, "gone", -1))
-        assertEquals(null, stepSelection(emptyList(), "gone", 1))
+    @Test fun dotPointsAtTheNearestPlaceInReach() {
+        val boxes = listOf(Box(0f, 0f, 100f, 40f), Box(0f, 48f, 100f, 88f))
+        assertEquals(0, pointedAt(boxes, 50f, 20f, 12f))
+        assertEquals(0, pointedAt(boxes, 50f, 43f, 12f)) // in the gap
+        assertEquals(1, pointedAt(boxes, 50f, 45f, 12f))
+        assertEquals(1, pointedAt(boxes, 110f, 60f, 12f))
+        assertEquals(null, pointedAt(boxes, 50f, 101f, 12f))
+        assertEquals(null, pointedAt(emptyList(), 50f, 20f, 12f))
     }
 
     @Test fun removedPlacesStayAway() {

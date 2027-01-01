@@ -62,8 +62,7 @@
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/curve" android:labelFor="@+id/curve" android:paddingStart="12dp" android:paddingEnd="12dp" />
             <SeekBar android:id="@+id/curve" android:layout_width="match_parent" android:layout_height="48dp" android:max="100" />
         </LinearLayout>
-        <TextView android:id="@+id/poiPad" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.5" android:layout_margin="8dp" android:background="#1C252C" android:gravity="center" android:padding="16dp" android:text="@string/poi_pad" android:visibility="gone" />
-        <TextView android:id="@+id/musicPad" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.5" android:layout_margin="8dp" android:background="#1C252C" android:contentDescription="@string/music_pad" android:visibility="gone" />
+        <TextView android:id="@+id/hudPad" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.5" android:layout_margin="8dp" android:background="#1C252C" android:contentDescription="@string/hud_pad" android:visibility="gone" />
         <TextView android:id="@+id/skyPad" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.5" android:layout_margin="8dp" android:background="#1C252C" android:gravity="center" android:padding="16dp" android:text="@string/sky_pad" android:visibility="gone" />
         <TextView android:id="@+id/credit" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:gravity="center" android:text="@string/walk_credit" />
     </LinearLayout>

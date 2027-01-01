@@ -11,7 +11,7 @@ import java.net.URL
 import java.net.URLEncoder
 import java.util.Locale
 import java.util.concurrent.Executors
-import kotlin.math.abs
+import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 const val NEARBY_METRES = 500.0
@@ -35,16 +35,11 @@ fun seenFrom(here: Place, pois: List<Poi>, removed: Set<String> = emptySet()): L
     .sortedBy { (poi, metres) -> if (poi.isSight) metres * 0.3 else metres }
     .map { (poi, metres) -> SeenPoi(poi.name, metres, bearing(here, poi.place), poi.place) }
 
-/**
- * The place to select after moving [step] places to the right (left if negative). [shown] has the name of each place on
- * the glasses and how far right of the middle it is. Without a selected place that is shown, starts nearest the middle.
- */
-fun stepSelection(shown: List<Pair<String, Float>>, selected: String?, step: Int): String? {
-    val sorted = shown.sortedBy { it.second }
-    val now = sorted.indexOfFirst { it.first == selected }
-    if (now < 0) return sorted.minByOrNull { abs(it.second) }?.first
-    return sorted[(now + step).coerceIn(sorted.indices)].first
-}
+/** Which box a dot at [x], [y] points at: the nearest one no further than [reach] away, so that small boxes are easy to hit. */
+fun pointedAt(boxes: List<Box>, x: Float, y: Float, reach: Float): Int? = boxes.indices
+    .map { i -> i to boxes[i].let { hypot(maxOf(it.left - x, 0f, x - it.right), maxOf(it.top - y, 0f, y - it.bottom)) } }
+    .filter { it.second <= reach }
+    .minByOrNull { it.second }?.first
 
 /** Reads the reply of the place search. */
 fun parsePois(json: String): List<Poi> {

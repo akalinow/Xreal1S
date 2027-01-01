@@ -30,8 +30,11 @@ Run the automatic tests with `./gradlew testDebugUnitTest`. Things that can only
 2. Use the dark area on the phone as a trackpad: one finger moves the cursor, a tap clicks, two fingers scroll.
 3. Tap **Tracking** to keep the windows in place while you turn your head. The **Size**, **Left / right**, **Up / down** and **Curve** sliders adjust the selected window. In the middle of the Curve slider, every part of the window is equally far from your eyes.
 4. Tap **HUD** to switch to the HUD. **Sky**, **Places nearby** and the **HUD curve** slider appear there. At the far left of the slider the HUD is flat; further right it bends more.
-5. With **Places nearby** on, slide on the phone's place area to highlight a place. Tap to walk there, or double tap to remove it. With nothing highlighted, double tap stops walking.
-6. To see and control music from other apps, tap **Show and control music** once to allow it. While a player is open, a blank pad appears on the phone: slide on it to move a faint dot on the glasses. Move the dot to the music icon to open the buttons for previous, play or pause, next and volume, and tap to press one.
+5. While **Places nearby** is on or a music player is open, a blank pad appears on the phone. Slide on it to move a faint dot on the glasses.
+   - Places: move the dot to a name to highlight it. Tap to walk there, or double tap to remove it. Turn Places nearby off and on to bring removed places back.
+   - Music: move the dot to the music icon to open the buttons for previous, play or pause, next and volume. Tap to press one.
+   - With the dot on nothing, double tap stops walking.
+6. To see and control music from other apps, tap **Show and control music** once to allow it.
 
 If the picture gets darker when you move your head, turn off Auto Transparency in the glasses' own menu.
 

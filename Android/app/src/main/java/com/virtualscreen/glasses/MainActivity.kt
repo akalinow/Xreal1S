@@ -58,6 +58,7 @@ class MainActivity : ComponentActivity() {
     private var skyOn = false
     private var curve = Curve.DEFAULT_PERCENT
     private var poisOn = false
+    private var hasMusic = false // a player is open
     private lateinit var nearby: Nearby
     private val removedPois = mutableSetOf<String>() // names; until Places nearby is turned on again
     // How far the user moved the drawn sky to match the real one, in degrees.
@@ -100,11 +101,6 @@ class MainActivity : ComponentActivity() {
             showMusic()
             ui.root.postDelayed(this, SONG_MILLIS)
         }
-    }
-
-    private val endSelection = Runnable {
-        hud?.clearSelection()
-        ui.poiPad.setText(R.string.poi_pad)
     }
 
     private val frame = object : Choreographer.FrameCallback {
@@ -195,7 +191,7 @@ class MainActivity : ComponentActivity() {
         val found = nearby.pois
         val seen = if (poisOn && here != null && found != null) seenFrom(here, found, removedPois) else emptyList()
         hud?.setPois(seen)
-        ui.poiPad.visibility = if (poisOn) View.VISIBLE else View.GONE
+        showPad()
         ui.pois.text = when {
             !poisOn -> getString(R.string.pois_off)
             nearby.failed -> getString(R.string.pois_failed)
@@ -320,8 +316,7 @@ class MainActivity : ComponentActivity() {
         setUpControls()
         setUpTrackpad()
         setUpSky()
-        setUpPoiPad()
-        setUpMusicPad()
+        setUpHudPad()
         activate(0)
         displays = getSystemService(DisplayManager::class.java)
         current = this
@@ -597,56 +592,16 @@ class MainActivity : ComponentActivity() {
         ui.skyPad.setOnTouchListener { _, e -> drag.onTouchEvent(e) }
     }
 
-    /** Sliding left or right highlights a place on the glasses; a tap starts walking directions to it, a double tap removes it. */
-    @SuppressLint("ClickableViewAccessibility")
-    private fun setUpPoiPad() {
-        val stepPixels = POI_STEP_DP * resources.displayMetrics.density
-        var slid = 0f
-        fun select(step: Int) {
-            val poi = hud?.selectPoi(step)
-            ui.poiPad.text = if (poi == null) getString(R.string.poi_none)
-            else getString(R.string.poi_selected, poi.name, distanceText(poi.metres))
-            ui.root.removeCallbacks(endSelection)
-            ui.root.postDelayed(endSelection, SELECTION_MILLIS)
-        }
-        val touch = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onDown(e: MotionEvent): Boolean { slid = 0f; return true }
-            override fun onScroll(first: MotionEvent?, e: MotionEvent, dx: Float, dy: Float): Boolean {
-                slid -= dx
-                val steps = (slid / stepPixels).toInt()
-                if (steps != 0) { slid -= steps * stepPixels; select(steps) }
-                return true
-            }
-            // Waits until it cannot become a double tap.
-            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-                val poi = hud?.selectedPoi()
-                if (poi == null) { select(0); return true }
-                ui.root.removeCallbacks(endSelection)
-                endSelection.run()
-                directions.start(Destination(poi.name, poi.place))
-                return true
-            }
-            /** Removes the highlighted place, or without one the place the user is walking to. */
-            override fun onDoubleTap(e: MotionEvent): Boolean {
-                val poi = hud?.selectedPoi()
-                if (poi == null) { directions.stop(); return true }
-                removedPois += poi.name
-                hud?.clearSelection()
-                showPois()
-                ui.poiPad.text = getString(R.string.poi_removed, poi.name)
-                ui.root.removeCallbacks(endSelection)
-                ui.root.postDelayed(endSelection, SELECTION_MILLIS)
-                return true
-            }
-        })
-        touch.setIsLongpressEnabled(false)
-        ui.poiPad.setOnTouchListener { _, e -> touch.onTouchEvent(e) }
+    /** One blank pad moves the dot on the HUD, for places and music. */
+    private fun showPad() {
+        ui.hudPad.visibility = if (poisOn || hasMusic) View.VISIBLE else View.GONE
     }
 
     private fun showMusic() {
         val music = NowPlaying.find(this)
         hud?.setSong(music?.let(NowPlaying::song), music != null && NowPlaying.isPlaying(music))
-        ui.musicPad.visibility = if (music == null) View.GONE else View.VISIBLE
+        hasMusic = music != null
+        showPad()
     }
 
     private fun press(button: MusicButton) {
@@ -663,23 +618,47 @@ class MainActivity : ComponentActivity() {
         ui.root.postDelayed(songTimer, SONG_CHANGE_MILLIS)
     }
 
-    /** Moves the dot on the HUD; a tap presses the music button under it. The pad itself is blank. */
+    /**
+     * Sliding moves the dot on the HUD. A tap presses the music button under it, or starts walking to the place under it.
+     * A double tap removes that place, or stops walking if the dot is on nothing.
+     */
     @SuppressLint("ClickableViewAccessibility")
-    private fun setUpMusicPad() {
+    private fun setUpHudPad() {
+        var isWaiting = false // for a second tap
+        var tapped: SeenPoi? = null
+        val endWait = Runnable {
+            isWaiting = false
+            tapped?.let { directions.start(Destination(it.name, it.place)) }
+        }
+        fun tap() {
+            val h = hud ?: return
+            val wasShown = h.isDotShown
+            // Music buttons act at once, so quick taps on the volume all count.
+            h.click()?.let(::press)
+            if (h.isMusicOpen) return
+            if (!isWaiting) {
+                isWaiting = true
+                tapped = if (wasShown) h.selectedPoi() else null // never act on a place the user did not see highlighted
+                ui.hudPad.postDelayed(endWait, ViewConfiguration.getDoubleTapTimeout().toLong())
+                return
+            }
+            isWaiting = false
+            ui.hudPad.removeCallbacks(endWait)
+            val poi = tapped
+            if (poi != null) { removedPois += poi.name; showPois() }
+            else if (h.selectedPoi() == null) directions.stop()
+        }
         val touch = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
             override fun onDown(e: MotionEvent) = true
             override fun onScroll(first: MotionEvent?, e: MotionEvent, dx: Float, dy: Float): Boolean {
                 hud?.moveCursor(-dx * 1.5f, -dy * 1.5f)
                 return true
             }
-            override fun onSingleTapUp(e: MotionEvent): Boolean {
-                hud?.click()?.let(::press)
-                return true
-            }
+            override fun onSingleTapUp(e: MotionEvent): Boolean { tap(); return true }
         })
         touch.setIsLongpressEnabled(false)
-        touch.setOnDoubleTapListener(null) // or every second of several quick taps would be lost
-        ui.musicPad.setOnTouchListener { _, e -> touch.onTouchEvent(e) }
+        touch.setOnDoubleTapListener(null) // it would hide every second of several quick taps
+        ui.hudPad.setOnTouchListener { _, e -> touch.onTouchEvent(e) }
     }
 
     private fun hideKeyboard() {
@@ -696,7 +675,6 @@ class MainActivity : ComponentActivity() {
         nearby.release()
         disconnect()
         player.release()
-        ui.root.removeCallbacks(endSelection)
         super.onDestroy()
     }
 
@@ -705,8 +683,6 @@ class MainActivity : ComponentActivity() {
         private const val SWIPE_HOLD_MILLIS = 250L
         private const val HELP_MILLIS = 10_000L
         private const val SKY_DEGREES_PER_PIXEL = 0.03
-        private const val POI_STEP_DP = 40
-        private const val SELECTION_MILLIS = 15_000L
         private const val SONG_MILLIS = 2000L
         private const val SONG_CHANGE_MILLIS = 400L // players need a moment to react
         private const val REPEAT_MILLIS = 80L

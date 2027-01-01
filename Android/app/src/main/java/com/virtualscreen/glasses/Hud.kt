@@ -168,28 +168,14 @@ class Hud(context: Context) : FrameLayout(context) {
         sky.hasPois = pois.isNotEmpty()
     }
 
-    /** Highlights a place shown under the compass and returns it; null if none is shown. See [stepSelection]. */
-    fun selectPoi(step: Int): SeenPoi? {
-        val name = stepSelection(drawing.shownPois.map { it.first.name to it.second }, drawing.selectedPoi, step)
-        drawing.selectedPoi = name
-        drawing.invalidate()
-        return drawing.shownPois.firstOrNull { it.first.name == name }?.first
-    }
-
-    /** The highlighted place, if it is still in view. */
-    fun selectedPoi() = drawing.shownPois.firstOrNull { it.first.name == drawing.selectedPoi }?.first
-
-    fun clearSelection() {
-        drawing.selectedPoi = null
-        drawing.invalidate()
-    }
+    /** The highlighted place, which is the one under the dot. */
+    fun selectedPoi() = drawing.selectedPoi
 
     /** Shows the song to the right of the status, or only the icon if it is paused; null removes it. */
     fun setSong(song: Song?, isPlaying: Boolean) {
         if (song == drawing.song && isPlaying == drawing.isPlaying) return
         drawing.song = song
         drawing.isPlaying = isPlaying
-        if (song == null) hideCursor.run()
         musicChanged()
     }
 
@@ -208,14 +194,17 @@ class Hud(context: Context) : FrameLayout(context) {
         postDelayed(hideCursor, CURSOR_MILLIS)
     }
 
-    /** Moves the dot that presses the music buttons. They open when it reaches the music. */
+    val isDotShown get() = drawing.hasCursor
+    val isMusicOpen get() = drawing.isMusicOpen
+
+    /** Moves the dot. It highlights the place it is on, and opens the music buttons when it reaches the music. */
     fun moveCursor(dx: Float, dy: Float) {
         keepCursor()
         drawing.moveCursor(dx, dy)
         musicChanged()
     }
 
-    /** Presses what is under the dot. While the dot is hidden, only shows it, so nothing is pressed unseen. */
+    /** Presses the music button under the dot. While the dot is hidden, only shows it, so nothing is pressed unseen. */
     fun click(): MusicButton? {
         keepCursor()
         return drawing.click().also { musicChanged() }
@@ -280,15 +269,18 @@ private class HudDrawing(context: Context) : View(context) {
     var pois = emptyList<SeenPoi>()
         set(value) { field = value; poiTexts.clear() }
     private val poiTexts = HashMap<SeenPoi, Pair<String, Float>>() // with half the width; measuring is slow
-    var selectedPoi: String? = null
-    val shownPois = mutableListOf<Pair<SeenPoi, Float>>() // with the distance right of the middle
+    private class ShownPoi(val poi: SeenPoi, val text: String, val x: Float, val box: RectF)
+    private val shownPois = mutableListOf<ShownPoi>()
+    var selectedPoi: SeenPoi? = null
+        private set
     var song: Song? = null
     var isPlaying = false
     private var cursorX = -1f // not placed yet
     private var cursorY = 0f
-    private var hasCursor = false
+    var hasCursor = false
+        private set
     private var isDotOnMusic = false // remembered while the dot is hidden, so that the buttons come back with it
-    private val isMusicOpen get() = hasCursor && isDotOnMusic
+    val isMusicOpen get() = hasCursor && isDotOnMusic && song != null
     private var pressed: MusicButton? = null
     private val release = Runnable { pressed = null; invalidate() }
     private val taken = mutableListOf<RectF>()
@@ -449,11 +441,12 @@ private class HudDrawing(context: Context) : View(context) {
     /** An arrow in the direction of each place, with its name and distance in the first row that has room. */
     private fun drawPois(canvas: Canvas, unit: Float) {
         // While the user is choosing, places stay where they are as long as they fit.
-        val before = if (selectedPoi == null) emptySet() else shownPois.map { it.first.name }.toSet()
+        val before = if (selectedPoi == null) emptySet() else shownPois.map { it.poi.name }.toSet()
         val order = if (before.isEmpty()) pois else pois.associateBy { it.name }.let { all ->
             before.mapNotNull { all[it] } + pois.filter { it.name !in before }
         }
         shownPois.clear()
+        selectedPoi = null
         val h = heading ?: return
         val half = width * 0.21f
         val top = unit * if (walk == null) 12 else 19 // the destination's marker goes in between
@@ -480,20 +473,26 @@ private class HudDrawing(context: Context) : View(context) {
                 if (taken.any { RectF.intersects(it, box) || RectF.intersects(it, stem) }) continue
                 taken += box
                 taken += stem
-                val isSelected = poi.name == selectedPoi
-                line.color = if (isSelected) GOAL else POI
-                line.strokeWidth = unit * 0.2f
-                canvas.drawLine(x, top + unit * 1.5f, x, y, line)
-                line.strokeWidth = unit * 0.3f
-                pointer(canvas, x, top + unit, 0f, unit, line.color)
-                panel(canvas, box, unit)
-                if (isSelected) canvas.drawRoundRect(box, unit, unit, fill.apply { color = GOAL })
-                label.color = if (isSelected) Color.BLACK else Color.WHITE
-                canvas.drawText(text, middle, y + unit * 2.6f, label)
-                shownPois += poi to x - width / 2f
+                shownPois += ShownPoi(poi, text, x, box)
                 break
             }
             if (shownPois.size == MAX_POIS) break
+        }
+        if (hasCursor) {
+            val boxes = shownPois.map { Box(it.box.left, it.box.top, it.box.right, it.box.bottom) }
+            selectedPoi = pointedAt(boxes, cursorX, cursorY, unit)?.let { shownPois[it].poi }
+        }
+        for (shown in shownPois) {
+            val isSelected = shown.poi === selectedPoi
+            line.color = if (isSelected) GOAL else POI
+            line.strokeWidth = unit * 0.2f
+            canvas.drawLine(shown.x, top + unit * 1.5f, shown.x, shown.box.top, line)
+            line.strokeWidth = unit * 0.3f
+            pointer(canvas, shown.x, top + unit, 0f, unit, line.color)
+            panel(canvas, shown.box, unit)
+            if (isSelected) canvas.drawRoundRect(shown.box, unit, unit, fill.apply { color = GOAL })
+            label.color = if (isSelected) Color.BLACK else Color.WHITE
+            canvas.drawText(shown.text, shown.box.centerX(), shown.box.top + unit * 2.6f, label)
         }
     }
 

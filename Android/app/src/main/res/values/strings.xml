@@ -55,11 +55,7 @@
     <string name="pois_on">Places nearby: on (%1$d within 500 m)</string>
     <string name="pois_searching">Places nearby: searching</string>
     <string name="pois_failed">Places nearby: no connection, trying again</string>
-    <string name="poi_pad">Choose a place\n\nSlide left or right to highlight a place on the glasses.\nTap to walk there. Double tap to remove it.\n\nWith nothing highlighted, double tap stops walking.</string>
-    <string name="poi_none">No places in view. Turn your head and try again.</string>
-    <string name="poi_selected">%1$s\n%2$s\n\nTap to walk there, double tap to remove it, or slide to choose another.</string>
-    <string name="poi_removed">Removed: %1$s\n\nTo bring removed places back, turn Places nearby off and on.</string>
-    <string name="music_pad">Moves the dot on the glasses</string>
+    <string name="hud_pad">Moves the dot on the glasses</string>
     <string name="music_allow">Show and control music</string>
     <string name="music_service">Playing music on the HUD</string>
     <string name="music_why">To see and control what other apps play, Android needs you to turn on notification access for this app.\n\nThis would also let it read notifications, but it does not look at them.</string>
